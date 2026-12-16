@@ -1,0 +1,3 @@
+/home/mixon/Desktop/KalkuratorCpp/build/_deps/raygui-subbuild/CMakeFiles/raygui-populate.dir
+/home/mixon/Desktop/KalkuratorCpp/build/_deps/raygui-subbuild/CMakeFiles/edit_cache.dir
+/home/mixon/Desktop/KalkuratorCpp/build/_deps/raygui-subbuild/CMakeFiles/rebuild_cache.dir
