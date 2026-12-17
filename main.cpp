@@ -2,7 +2,38 @@
 #include <string>
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
+#include <cmath>
+#include <cstdlib>
+
 using namespace std; 
+
+double liczba(const char *&p) {
+    char *end;
+    double v = strtod(p, &end);
+    p = end;
+    return v;
+}
+
+double iloczyn(const char *&p) {
+    double v = liczba(p);
+    while (*p == '*' || *p == '/' || *p == '%') {
+        char op = *p++;
+        double r = liczba(p);
+        v = op == '*' ? v * r : op == '/' ? v / r : fmod(v, r);
+    }
+    return v;
+}
+
+double oblicz(const string &s) {
+    const char *p = s.c_str();
+    double v = iloczyn(p);
+    while (*p == '+' || *p == '-') {
+        char op = *p++;
+        double r = iloczyn(p);
+        v = op == '+' ? v + r : v - r;
+    }
+    return v;
+}
 
 int main()
 {
@@ -48,14 +79,24 @@ int main()
                     string clickedKey = labels[row][col];
                     if(clickedKey == "DEL"){
                         if (!content.empty()) content.pop_back();
+ 
                     }
                     else if(clickedKey == "C"){
                         content.clear();
                     }
+                    else if(clickedKey == "="){
+                        content = oblicz(content);
+                    }
                     else{
                         content.append(clickedKey);
-                        TraceLog(LOG_INFO, "Content: %s", content.c_str());
+                        TraceLog(LOG_INFO, "Content: %s", content.c_str());   
                 }}
+
+                    GuiLabel(Rectangle{ 20, 20, 760, 120 }, content.c_str());
+                    GuiSetStyle(DEFAULT, TEXT_SIZE, 50);
+                    GuiSetStyle(STATUSBAR, TEXT_ALIGNMENT, TEXT_ALIGN_RIGHT);
+                    GuiStatusBar(Rectangle{ 20, 20, 760, 120 }, content.c_str());
+                    GuiSetStyle(DEFAULT, TEXT_SIZE, 30);  
             }
         }
  
