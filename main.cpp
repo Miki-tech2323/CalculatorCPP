@@ -4,36 +4,30 @@
 #include "raygui.h"
 #include <cmath>
 #include <cstdlib>
+#include <iostream>
+#include <vector>
+#include <sstream>
 
 using namespace std; 
 
-double liczba(const char *&p) {
-    char *end;
-    double v = strtod(p, &end);
-    p = end;
-    return v;
+double calculate(string s) {
+    stringstream ss(s);
+    double total = 0, term, num;
+    char op;
+
+    ss >> term;
+    while (ss >> op >> num) {
+        if (op == '*')      term *= num;
+        else if (op == '/') term /= num;
+        else {
+            total += term;
+            term = (op == '+') ? num : -num;
+        }
+    }
+    return total + term;
 }
 
-double iloczyn(const char *&p) {
-    double v = liczba(p);
-    while (*p == '*' || *p == '/' || *p == '%') {
-        char op = *p++;
-        double r = liczba(p);
-        v = op == '*' ? v * r : op == '/' ? v / r : fmod(v, r);
-    }
-    return v;
-}
-
-double oblicz(const string &s) {
-    const char *p = s.c_str();
-    double v = iloczyn(p);
-    while (*p == '+' || *p == '-') {
-        char op = *p++;
-        double r = iloczyn(p);
-        v = op == '+' ? v + r : v - r;
-    }
-    return v;
-}
+enum class Ekran { eqiasion, total };
 
 int main()
 {
@@ -55,6 +49,8 @@ int main()
     const float width = (800 - 2 * margin - 3 * gap) / 4;
     const float height = (600 - top - margin - 4 * gap) / 5;
     string content = "";
+    double total;
+    Ekran screen;
  
     while (!WindowShouldClose())
     {
@@ -74,29 +70,49 @@ int main()
  
                 if (GuiButton(bounds, labels[row][col]))
                 {
-                    // tutaj dodasz logike kalkulatora
+                    
                     TraceLog(LOG_INFO, "Kliknieto: %s", labels[row][col]);
                     string clickedKey = labels[row][col];
                     if(clickedKey == "DEL"){
                         if (!content.empty()) content.pop_back();
+                        TraceLog(LOG_INFO, "Content: %s", content.c_str());
+                        screen = Ekran::eqiasion;
+
  
                     }
                     else if(clickedKey == "C"){
                         content.clear();
+                        TraceLog(LOG_INFO, "Content: %s", content.c_str());
+                        screen = Ekran::eqiasion;
+
                     }
                     else if(clickedKey == "="){
-                        content = oblicz(content);
+                        total = calculate(content);
+                        TraceLog(LOG_INFO, "Content: %s", content.c_str());
+                        screen = Ekran::total;
                     }
                     else{
                         content.append(clickedKey);
-                        TraceLog(LOG_INFO, "Content: %s", content.c_str());   
+                        TraceLog(LOG_INFO, "Content: %s", content.c_str());
+                        screen = Ekran::eqiasion;
+
                 }}
 
+                if(screen == Ekran::eqiasion){
                     GuiLabel(Rectangle{ 20, 20, 760, 120 }, content.c_str());
                     GuiSetStyle(DEFAULT, TEXT_SIZE, 50);
                     GuiSetStyle(STATUSBAR, TEXT_ALIGNMENT, TEXT_ALIGN_RIGHT);
                     GuiStatusBar(Rectangle{ 20, 20, 760, 120 }, content.c_str());
                     GuiSetStyle(DEFAULT, TEXT_SIZE, 30);  
+                }
+                else if(screen == Ekran::total){
+                    GuiLabel(Rectangle{ 20, 20, 760, 120 }, to_string(total).c_str());
+                    GuiSetStyle(DEFAULT, TEXT_SIZE, 50);
+                    GuiSetStyle(STATUSBAR, TEXT_ALIGNMENT, TEXT_ALIGN_RIGHT);
+                    GuiStatusBar(Rectangle{ 20, 20, 760, 120 }, to_string(total).c_str());
+                    GuiSetStyle(DEFAULT, TEXT_SIZE, 30);  
+                }
+
             }
         }
  
